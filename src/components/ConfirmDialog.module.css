@@ -8,7 +8,7 @@
   color: var(--color-text);
   box-shadow:
     inset 0 0 0 1px var(--color-border-strong),
-    0 24px 60px rgba(0, 0, 0, 0.6);
+    0 24px 60px var(--color-shadow);
 }
 
 .dialog[open] {
@@ -16,7 +16,7 @@
 }
 
 .dialog::backdrop {
-  background: rgba(0, 0, 0, 0.62);
+  background: var(--color-scrim);
 }
 
 @keyframes dialog-in {

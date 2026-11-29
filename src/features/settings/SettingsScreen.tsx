@@ -11,12 +11,25 @@ import { REST_PRESETS_SECONDS } from '../../services/restTimer'
 import { usePlan, useSessionState, useSettings } from '../../hooks/useProgram'
 import { applyBackup, buildBackupFile, clearAllData, downloadBackup } from '../../services/backupActions'
 import { parseBackupJson, type BackupFile, type BackupSummary } from '../../services/backup'
-import { setAutoStartRest, setDefaultRestSeconds } from '../../services/settingsStore'
+import {
+  canNotify,
+  canVibrate,
+  requestNotificationPermission,
+  testRestAlert,
+} from '../../services/restAlert'
+import { setAlert, setAutoStartRest, setDefaultRestSeconds, setKeepAwake, setTheme } from '../../services/settingsStore'
+import type { ThemePreference } from '../../types/domain'
 import { formatClock, formatShortDate, pluralize } from '../../utils/format'
 import styles from './SettingsScreen.module.css'
 
 /** Rest presets plus a couple of longer options for heavy compound work. */
 const REST_OPTIONS = [...REST_PRESETS_SECONDS, 240, 300]
+
+const THEMES: { value: ThemePreference; label: string }[] = [
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'Light' },
+  { value: 'system', label: 'Auto' },
+]
 
 type Dialog = { kind: 'import'; backup: BackupFile; summary: BackupSummary } | { kind: 'clear' } | { kind: 'clear-confirm' } | null
 
@@ -28,6 +41,19 @@ export function SettingsScreen() {
   const [dialog, setDialog] = useState<Dialog>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [alertError, setAlertError] = useState<string | null>(null)
+  const notifySupported = canNotify()
+  const vibrateSupported = canVibrate()
+
+  async function handleNotify(enabled: boolean) {
+    setAlertError(null)
+    if (!enabled) {
+      setAlert('notify', false)
+      return
+    }
+    if (await requestNotificationPermission()) setAlert('notify', true)
+    else setAlertError('Notifications are blocked for IronLog. Allow them in your browser or phone settings, then try again.')
+  }
 
   function handleExport() {
     setError(null)
@@ -124,6 +150,103 @@ export function SettingsScreen() {
           Exercises with their own rest time keep it. The default applies to the rest of your plan, and takes effect on
           your next workout.
         </p>
+      </section>
+
+      <section aria-labelledby="settings-alerts">
+        <SectionHeader id="settings-alerts" title="When rest ends" />
+        <div className={styles.group}>
+          <Switch
+            label="Ring"
+            description="Play a chime when the countdown hits zero."
+            checked={settings.alerts.sound}
+            onChange={(on) => setAlert('sound', on)}
+          />
+          <Switch
+            label="3-2-1 beeps"
+            description="Short beeps for the last three seconds."
+            checked={settings.alerts.countdown}
+            disabled={!settings.alerts.sound}
+            onChange={(on) => setAlert('countdown', on)}
+          />
+          <Switch
+            label="Vibrate"
+            description={
+              vibrateSupported
+                ? 'Buzz when rest ends, and a light tap when you log a set.'
+                : 'This browser can’t vibrate (iPhone browsers don’t allow it). The ring still plays.'
+            }
+            checked={vibrateSupported && settings.alerts.vibrate}
+            disabled={!vibrateSupported}
+            onChange={(on) => setAlert('vibrate', on)}
+          />
+          <Switch
+            label="Notify in background"
+            description={
+              notifySupported
+                ? 'Show a “Rest over” notification if you’ve switched to another app.'
+                : 'On iPhone, add IronLog to your Home Screen first to allow notifications.'
+            }
+            checked={notifySupported && settings.alerts.notify}
+            disabled={!notifySupported}
+            onChange={(on) => void handleNotify(on)}
+          />
+          <button type="button" className={styles.row} onClick={testRestAlert}>
+            <span className={styles.label}>Test the alert</span>
+            <Icon name="bell" size={20} className={styles.chevron} />
+          </button>
+        </div>
+        {alertError ? (
+          <p className={styles.error} role="alert">
+            {alertError}
+          </p>
+        ) : (
+          <p className={styles.note}>
+            Turn your ringer on to hear the chime. Phones pause web apps when the screen locks, so keep the screen awake
+            during workouts for the alert to be reliable.
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="settings-workout">
+        <SectionHeader id="settings-workout" title="During workouts" />
+        <div className={styles.group}>
+          <Switch
+            label="Keep screen awake"
+            description="Stops the phone locking while a workout is open."
+            checked={settings.keepAwake}
+            onChange={setKeepAwake}
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="settings-appearance">
+        <SectionHeader id="settings-appearance" title="Appearance" />
+        <div className={styles.group}>
+          <div className={styles.row}>
+            <span className={styles.label} aria-hidden="true">
+              Theme
+            </span>
+            <fieldset className={styles.segmented}>
+              <legend className="visually-hidden">Theme</legend>
+              {THEMES.map(({ value, label }) => (
+                <label key={value} className={styles.segment}>
+                  <input
+                    type="radio"
+                    name="theme"
+                    className="visually-hidden"
+                    value={value}
+                    checked={settings.theme === value}
+                    onChange={() => setTheme(value)}
+                  />
+                  {value === 'dark' && <Icon name="moon" size={16} />}
+                  {value === 'light' && <Icon name="sun" size={16} />}
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+          </div>
+        </div>
+        <p className={styles.note}>Auto follows your phone’s light or dark mode.</p>
       </section>
 
       <section aria-labelledby="settings-training">

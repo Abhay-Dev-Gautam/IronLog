@@ -14,7 +14,7 @@
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  background: rgba(255, 93, 79, 0.14);
+  background: var(--color-danger-soft);
   color: var(--color-danger);
 }
 

@@ -26,6 +26,9 @@ No accounts. No backend. No ads. No subscriptions. Your workout data stays on yo
   * Exercise notes
 * Add or remove sets during a workout
 * Previous workout performance shown while logging
+* One-tap logging: tap ✓ on an empty set to repeat last time's weight and reps
+* "Ready to progress" hint when you hit the top of the rep range last time (double progression)
+* Light haptic tap when a set is logged (Android)
 * Workout progress indicator
 * Automatic session saving
 * Resume an unfinished workout after closing or refreshing the app
@@ -38,7 +41,11 @@ No accounts. No backend. No ads. No subscriptions. Your workout data stays on yo
 * Pause, resume, and reset
 * Timestamp-based timer that survives page reloads and phone sleep
 * Timer stops cleanly at `0:00`
-* No sound, vibration, or phone notifications
+* −15 s / +15 s buttons to adjust a rest on the fly
+* **Rest-over alarm:** a chime, a vibration (Android), and an optional "Rest over" notification when the app is in the background
+* Optional 3-2-1 countdown beeps
+* One-tap mute from the timer panel and a "Test the alert" button in Settings
+* Keeps the screen awake during workouts so the alarm is reliable
 
 ### 📊 Progress & Analytics
 
@@ -99,6 +106,11 @@ Review completed workouts with:
 * Total volume
 * Workout notes
 * Exercise-level performance
+* Delete a workout (records and stats recalculate)
+
+### 🎨 Appearance
+
+* Dark, light, or automatic theme that follows the phone
 
 Historical workouts preserve the exercise information that existed when the workout was recorded.
 
@@ -261,7 +273,7 @@ There is currently:
 
 This also means that **your local workout data is tied to the browser origin/device**.
 
-Export/import functionality is planned to make moving between development and hosted versions safer.
+Use **Settings → Export backup** to save your data as a JSON file before switching phones or browsers.
 
 ---
 
@@ -372,16 +384,19 @@ The application is intended to eventually be installable as a Progressive Web Ap
 
 ### Planned
 
-* [ ] JSON export/import
-* [ ] Data backup and restore
-* [ ] Progressive Web App support
-* [ ] Offline asset caching
-* [ ] Free HTTPS deployment
-* [ ] Home-screen installation
-* [ ] Configurable rest-timer defaults
-* [ ] Rest-timer auto-start setting
-* [ ] Smarter progressive-overload suggestions
-* [ ] Workout editing/deletion
+* [x] JSON export/import
+* [x] Data backup and restore
+* [x] Progressive Web App support
+* [x] Offline asset caching
+* [x] Free HTTPS deployment
+* [x] Home-screen installation
+* [x] Configurable rest-timer defaults
+* [x] Rest-timer auto-start setting
+* [x] Progressive-overload suggestions
+* [x] Rest-timer alarm, vibration and notifications
+* [x] Light theme
+* [x] Workout deletion
+* [ ] Editing finished workouts
 * [ ] Further real-device polish
 
 ---

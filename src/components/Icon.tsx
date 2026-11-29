@@ -22,6 +22,11 @@ export type IconName =
   | 'chevron-down'
   | 'download'
   | 'upload'
+  | 'bell'
+  | 'bell-off'
+  | 'trash'
+  | 'sun'
+  | 'arrow-up'
 
 const PATHS: Record<IconName, ReactNode> = {
   dumbbell: <path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11" />,
@@ -69,6 +74,18 @@ const PATHS: Record<IconName, ReactNode> = {
   'chevron-down': <path d="M6 9.5l6 6 6-6" />,
   download: <path d="M12 4v10.5M7.5 10.5L12 15l4.5-4.5M5 19h14" />,
   upload: <path d="M12 15V4.5M7.5 9L12 4.5 16.5 9M5 19h14" />,
+  bell: <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15L6 16.5zM10 20.5a2.2 2.2 0 0 0 4 0" />,
+  'bell-off': (
+    <path d="M8.2 6.2A6 6 0 0 1 18 11v4M6 11v5.5L4.5 18H17M10 20.5a2.2 2.2 0 0 0 4 0M4 4l16 16" />
+  ),
+  trash: <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5" />,
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+    </>
+  ),
+  'arrow-up': <path d="M12 19V5M6 11l6-6 6 6" />,
 }
 
 interface IconProps {

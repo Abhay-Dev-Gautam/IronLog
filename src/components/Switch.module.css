@@ -78,3 +78,12 @@
 .input:checked ~ .track .thumb:active {
   transform: translateX(20px) scale(0.94);
 }
+
+.row[data-disabled] {
+  cursor: default;
+}
+
+.row[data-disabled] .track,
+.row[data-disabled] .label {
+  opacity: 0.45;
+}

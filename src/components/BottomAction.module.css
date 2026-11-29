@@ -13,7 +13,7 @@
   margin-inline: auto;
   padding: 16px calc(var(--gutter) + var(--safe-right)) calc(12px + var(--action-safe-bottom))
     calc(var(--gutter) + var(--safe-left));
-  background: linear-gradient(to top, var(--color-bg) 55%, rgba(10, 10, 11, 0));
+  background: linear-gradient(to top, var(--color-bg) 55%, transparent);
   pointer-events: none;
 }
 

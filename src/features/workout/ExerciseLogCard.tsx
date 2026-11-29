@@ -2,6 +2,7 @@ import { memo, useState } from 'react'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ExerciseImage } from '../../components/ExerciseImage'
 import { Icon } from '../../components/Icon'
+import { progressionHint } from '../../services/progression'
 import { isSetComplete, type PreviousPerformance } from '../../services/sessionStats'
 import { fieldsFor } from '../../services/setValidation'
 import { addSetTo, editExerciseNotes, removeSetFrom } from '../../services/workoutActions'
@@ -49,6 +50,10 @@ export const ExerciseLogCard = memo(function ExerciseLogCard({
   const titleId = `exercise-title-${exercise.id}`
   const notesId = `exercise-notes-${exercise.id}`
   const rirApplies = exercise.targetRir !== null
+  const hint =
+    previous && exercise.tracking === 'weight-reps'
+      ? progressionHint(previous.sets, exercise.target, exercise.targetRir)
+      : null
 
   function handleRemove() {
     if (!lastSet) return
@@ -70,6 +75,12 @@ export const ExerciseLogCard = memo(function ExerciseLogCard({
       />
 
       <PreviousSets previous={previous} tracking={exercise.tracking} />
+      {hint && (
+        <p className={styles.hint}>
+          <Icon name="arrow-up" size={16} strokeWidth={2.6} />
+          <span>{hint}</span>
+        </p>
+      )}
       {planNote && <p className={cardStyles.notes}>{planNote}</p>}
 
       <div className={styles.sets}>

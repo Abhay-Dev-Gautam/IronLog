@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeSet, type SetInput } from '../test/fixtures'
-import { assessPerformance } from './progression'
+import { assessPerformance, progressionHint } from './progression'
 
 const sets = (...inputs: SetInput[]) => inputs.map(makeSet)
 const TARGET = { min: 8, max: 12 }
@@ -44,5 +44,34 @@ describe('assessPerformance', () => {
     expect(assessPerformance([], TARGET, RIR)).toBeNull()
     expect(assessPerformance(sets({ kg: 40, reps: 12, done: false }), TARGET, RIR)).toBeNull()
     expect(assessPerformance(sets({ seconds: 45 }), TARGET, null)).toBeNull()
+  })
+})
+
+describe('progressionHint', () => {
+  const done = (weightKg: number, reps: number, rir: number | null = 2) => ({
+    id: `${weightKg}-${reps}`,
+    weightKg,
+    reps,
+    durationSeconds: null,
+    rir,
+    completedAt: '2026-01-01T10:00:00.000Z',
+  })
+
+  it('suggests the next weight step once every working set hits the top of the range', () => {
+    expect(progressionHint([done(60, 12), done(60, 12)], { min: 8, max: 12 }, { min: 2, max: 4 })).toBe(
+      'You hit 12 reps at 60\u00a0kg. Try 62.5\u00a0kg today.',
+    )
+  })
+
+  it('says nothing while reps are still climbing', () => {
+    expect(progressionHint([done(60, 12), done(60, 10)], { min: 8, max: 12 }, { min: 2, max: 4 })).toBeNull()
+  })
+
+  it('says nothing if the sets were harder than the target effort', () => {
+    expect(progressionHint([done(60, 12, 0), done(60, 12, 1)], { min: 8, max: 12 }, { min: 2, max: 4 })).toBeNull()
+  })
+
+  it('suggests reps for bodyweight work', () => {
+    expect(progressionHint([done(0, 15)], { min: 10, max: 15 }, null)).toMatch(/rep more/)
   })
 })

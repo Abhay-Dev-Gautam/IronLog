@@ -32,6 +32,30 @@ export function resumeTimer(timer: RestTimer, now: number): RestTimer {
   return { status: 'running', durationMs: timer.durationMs, endsAt: now + timer.remainingMs, label: timer.label }
 }
 
+/**
+ * Adds (or with a negative delta, removes) time from a running or paused
+ * rest. The total duration moves with it so the progress bar stays honest.
+ * Never goes below zero remaining; an idle timer only changes its duration.
+ */
+export function adjustTimer(timer: RestTimer, deltaMs: number, now: number): RestTimer {
+  switch (timer.status) {
+    case 'idle': {
+      const durationMs = Math.min(MAX_REST_SECONDS * 1000, Math.max(MIN_REST_SECONDS * 1000, timer.durationMs + deltaMs))
+      return durationMs === timer.durationMs ? timer : idleTimer(durationMs)
+    }
+    case 'paused': {
+      const remainingMs = Math.max(0, timer.remainingMs + deltaMs)
+      return { ...timer, remainingMs, durationMs: Math.max(remainingMs, timer.durationMs + deltaMs) }
+    }
+    case 'running': {
+      // Adding time after the rest ran out restarts the countdown from now.
+      const base = Math.max(timer.endsAt, now)
+      const endsAt = Math.max(now, base + deltaMs)
+      return { ...timer, endsAt, durationMs: Math.max(endsAt - now, timer.durationMs + (endsAt - timer.endsAt)) }
+    }
+  }
+}
+
 /** Stops the timer and returns it to its full duration. */
 export function resetTimer(timer: RestTimer): RestTimer {
   return idleTimer(timer.durationMs)

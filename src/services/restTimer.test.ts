@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  adjustTimer,
+  MIN_REST_SECONDS,
   discardIfStale,
   getProgress,
   getRemainingMs,
@@ -85,5 +87,37 @@ describe('rest timer', () => {
     expect(parseRestTimer({ status: 'running', durationMs: 90_000 })).toBeNull()
     expect(parseRestTimer({ status: 'paused', durationMs: 90_000, remainingMs: -5 })).toBeNull()
     expect(parseRestTimer('junk')).toBeNull()
+  })
+})
+
+describe('adjustTimer', () => {
+  it('extends a running rest and its duration', () => {
+    const timer = startTimer(60_000, 0)
+    const next = adjustTimer(timer, 15_000, 10_000)
+    expect(getRemainingMs(next, 10_000)).toBe(65_000)
+    expect(next.durationMs).toBe(75_000)
+  })
+
+  it('shortens a running rest but never below zero', () => {
+    const timer = startTimer(60_000, 0)
+    expect(getRemainingMs(adjustTimer(timer, -15_000, 10_000), 10_000)).toBe(35_000)
+    expect(getRemainingMs(adjustTimer(timer, -90_000, 10_000), 10_000)).toBe(0)
+  })
+
+  it('restarts from now when time is added after the rest ran out', () => {
+    const timer = startTimer(60_000, 0)
+    const next = adjustTimer(timer, 15_000, 70_000)
+    expect(getRemainingMs(next, 70_000)).toBe(15_000)
+  })
+
+  it('adjusts a paused rest', () => {
+    const paused = pauseTimer(startTimer(60_000, 0), 20_000)
+    const next = adjustTimer(paused, 15_000, 99_000)
+    expect(next.status).toBe('paused')
+    expect(getRemainingMs(next, 99_000)).toBe(55_000)
+  })
+
+  it('keeps an idle duration within limits', () => {
+    expect(adjustTimer(idleTimer(10_000), -15_000, 0).durationMs).toBe(MIN_REST_SECONDS * 1000)
   })
 })

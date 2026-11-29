@@ -12,7 +12,7 @@ let storage: AppStorage
 
 const session = (id: string, date: number) =>
   makeSession({ id, start: new Date(2026, 8, date, 18, 0), exercises: [{ exerciseId: 'lat-pulldown', sets: [{ kg: 50, reps: 10 }] }] })
-const settings: UserSettings = { weightUnit: 'kg', theme: 'dark', restTimer: { defaultSeconds: 90, autoStart: false } }
+const settings: UserSettings = { ...DEFAULT_SETTINGS, weightUnit: 'kg', theme: 'dark', restTimer: { defaultSeconds: 90, autoStart: false } }
 
 beforeEach(async () => {
   factory = new IDBFactory()

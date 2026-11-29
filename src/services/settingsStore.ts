@@ -86,3 +86,15 @@ export function setDefaultRestSeconds(seconds: number): void {
 export function setAutoStartRest(autoStart: boolean): void {
   settingsStore.update((settings) => ({ ...settings, restTimer: { ...settings.restTimer, autoStart } }))
 }
+
+export function setTheme(theme: UserSettings['theme']): void {
+  settingsStore.update((settings) => ({ ...settings, theme }))
+}
+
+export function setAlert(key: keyof UserSettings['alerts'], enabled: boolean): void {
+  settingsStore.update((settings) => ({ ...settings, alerts: { ...settings.alerts, [key]: enabled } }))
+}
+
+export function setKeepAwake(keepAwake: boolean): void {
+  settingsStore.update((settings) => ({ ...settings, keepAwake }))
+}

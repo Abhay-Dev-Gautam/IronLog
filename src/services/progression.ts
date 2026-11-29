@@ -1,9 +1,9 @@
 import type { ExerciseSet, Range } from '../types/domain'
 
 /**
- * Foundation for future progressive-overload guidance. This only describes
- * what was done relative to the target; it makes no recommendation and the
- * UI does not show it yet.
+ * Progressive-overload guidance. `assessPerformance` describes what was done
+ * relative to the target; `progressionHint` turns that into a short
+ * suggestion for the next session using double progression.
  */
 
 export interface PerformanceAssessment {
@@ -60,4 +60,22 @@ export function assessPerformance(
     effortWithinTarget,
     meetsDoubleProgression: reachedTopOfRange && effortWithinTarget !== false,
   }
+}
+
+/** Smallest jump most gyms can load: a pair of 1.25 kg plates. */
+export const WEIGHT_STEP_KG = 2.5
+
+/**
+ * A one-line suggestion when last session earned a progression, or `null`.
+ * Double progression: once every working set reaches the top of the rep
+ * range at the target effort, add the smallest weight step and work back up.
+ * Bodyweight work (0 kg) progresses with reps instead.
+ */
+export function progressionHint(sets: readonly ExerciseSet[], target: Range, targetRir: Range | null): string | null {
+  const assessment = assessPerformance(sets, target, targetRir)
+  if (!assessment || !assessment.meetsDoubleProgression || assessment.workingSets === 0) return null
+  if (assessment.workingWeightKg <= 0) return `You hit ${target.max} reps last time. Aim for a rep more today.`
+  const next = Math.round((assessment.workingWeightKg + WEIGHT_STEP_KG) * 100) / 100
+  // Non-breaking spaces keep each number on the same line as its unit.
+  return `You hit ${target.max} reps at ${assessment.workingWeightKg}\u00a0kg. Try ${next}\u00a0kg today.`
 }

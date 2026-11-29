@@ -195,4 +195,17 @@ export interface UserSettings {
     /** Start the rest timer automatically when a set is completed. */
     autoStart: boolean
   }
+  /** What happens when a rest timer runs out. */
+  alerts: {
+    /** Ring when the rest is over (and tick for the last 3 seconds if `countdown`). */
+    sound: boolean
+    /** Vibrate when the rest is over, and a light tap when a set is logged (Android). */
+    vibrate: boolean
+    /** Show a system notification when the rest ends while IronLog is in the background. */
+    notify: boolean
+    /** Short beeps at 3, 2, 1 seconds left. */
+    countdown: boolean
+  }
+  /** Stop the screen from dimming and locking during a workout. */
+  keepAwake: boolean
 }

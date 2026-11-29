@@ -9,6 +9,20 @@ export const DEFAULT_SETTINGS: UserSettings = {
     // Phase 2 behaviour: completing a set starts the rest timer.
     autoStart: true,
   },
+  alerts: {
+    sound: true,
+    vibrate: true,
+    // Needs the user's permission, so it starts off and is enabled from Settings.
+    notify: false,
+    countdown: true,
+  },
+  keepAwake: true,
+}
+
+const ALERT_KEYS = ['sound', 'vibrate', 'notify', 'countdown'] as const
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
 }
 
 export const MIN_REST_DEFAULT_SECONDS = 30
@@ -38,7 +52,18 @@ export function parseUserSettings(value: unknown): UserSettings {
       defaultSeconds: isValidRestDefault(seconds) ? seconds : DEFAULT_SETTINGS.restTimer.defaultSeconds,
       autoStart: typeof timer.autoStart === 'boolean' ? timer.autoStart : DEFAULT_SETTINGS.restTimer.autoStart,
     },
+    alerts: parseAlerts(record.alerts),
+    keepAwake: typeof record.keepAwake === 'boolean' ? record.keepAwake : DEFAULT_SETTINGS.keepAwake,
   }
+}
+
+function parseAlerts(value: unknown): UserSettings['alerts'] {
+  const record = asRecord(value)
+  const alerts = { ...DEFAULT_SETTINGS.alerts }
+  for (const key of ALERT_KEYS) {
+    if (typeof record[key] === 'boolean') alerts[key] = record[key]
+  }
+  return alerts
 }
 
 export function isValidRestDefault(value: unknown): value is number {
@@ -58,5 +83,13 @@ export function isWellFormedSettings(value: unknown): boolean {
   const timer = record.restTimer
   if (typeof timer !== 'object' || timer === null) return false
   const { defaultSeconds, autoStart } = timer as Record<string, unknown>
-  return isValidRestDefault(defaultSeconds) && typeof autoStart === 'boolean'
+  if (!isValidRestDefault(defaultSeconds) || typeof autoStart !== 'boolean') return false
+  // Added in 0.2: older backups don't have these, which is fine, but present values must be valid.
+  if (record.keepAwake !== undefined && typeof record.keepAwake !== 'boolean') return false
+  if (record.alerts !== undefined) {
+    if (typeof record.alerts !== 'object' || record.alerts === null) return false
+    const alerts = record.alerts as Record<string, unknown>
+    if (ALERT_KEYS.some((key) => alerts[key] !== undefined && typeof alerts[key] !== 'boolean')) return false
+  }
+  return true
 }

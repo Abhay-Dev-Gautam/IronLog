@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
-import { goBack } from '../../app/router'
+import { useMemo, useState } from 'react'
+import { goBack, navigate } from '../../app/router'
 import { paths } from '../../app/routes'
 import { BottomAction } from '../../components/BottomAction'
 import { Button, ButtonLink } from '../../components/Button'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { EmptyState } from '../../components/EmptyState'
 import { Icon } from '../../components/Icon'
 import { Link } from '../../components/Link'
@@ -14,7 +15,7 @@ import { TopBar } from '../../components/TopBar'
 import { useSessionState } from '../../hooks/useProgram'
 import { findSessionRecords } from '../../services/personalRecords'
 import { isSetComplete, summarizeSession } from '../../services/sessionStats'
-import { editWorkoutNotes, wasJustFinished } from '../../services/workoutActions'
+import { deleteWorkout, editWorkoutNotes, wasJustFinished } from '../../services/workoutActions'
 import type { WorkoutSession } from '../../types/domain'
 import { formatDuration, formatKg, formatLongDate, pluralize } from '../../utils/format'
 import { describeRecord } from '../progress/describeRecord'
@@ -30,6 +31,7 @@ export function SessionSummaryScreen({ sessionId }: { sessionId: string }) {
   const { all, history } = useSessionState()
   const session = all.find((candidate) => candidate.id === sessionId)
   const records = useMemo(() => (session ? findSessionRecords(session, history) : []), [session, history])
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   if (!session || session.finishedAt === null) {
     return (
@@ -168,6 +170,30 @@ export function SessionSummaryScreen({ sessionId }: { sessionId: string }) {
           onChange={(event) => editWorkoutNotes(session.id, event.target.value)}
         />
       </section>
+
+      <div className={styles.deleteRow}>
+        <Button variant="ghost" className={styles.deleteButton} onClick={() => setConfirmDelete(true)}>
+          <Icon name="trash" size={18} /> Delete workout
+        </Button>
+      </div>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete this workout?"
+        confirmLabel="Delete workout"
+        cancelLabel="Keep workout"
+        tone="danger"
+        onConfirm={() => {
+          setConfirmDelete(false)
+          deleteWorkout(session.id)
+          navigate(paths.history, { replace: true })
+        }}
+        onCancel={() => setConfirmDelete(false)}
+      >
+        {session.workoutName} on {formatLongDate(new Date(session.startedAt))} and its{' '}
+        {pluralize(summary.completedSets, 'logged set')} will be removed. Records and stats update to match. This can’t
+        be undone.
+      </ConfirmDialog>
 
       {celebrate && (
         <BottomAction>

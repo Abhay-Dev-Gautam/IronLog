@@ -22,6 +22,14 @@
   --color-accent-line: rgba(212, 255, 63, 0.35);
   --color-on-accent: #0a0a0b;
   --color-danger: #ff5d4f;
+  --color-danger-soft: rgba(255, 93, 79, 0.12);
+  --color-danger-line: rgba(255, 93, 79, 0.35);
+
+  /* Depth */
+  --color-shadow: rgba(0, 0, 0, 0.55);
+  --color-scrim: rgba(0, 0, 0, 0.62);
+  /* iOS draws white status-bar text over the installed app, so this stays dark in every theme. */
+  --color-status-scrim: var(--color-chrome);
 
   /* Type */
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
@@ -54,4 +62,39 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --duration-fast: 120ms;
   --duration-base: 220ms;
+}
+
+/*
+ * Light theme, for bright gyms and daylight. Same structure as dark: cards sit
+ * one step above the page, inputs one step into the card. The signature lime
+ * can't carry text on white, so the accent deepens to an olive green that
+ * keeps the same hue and passes WCAG AA.
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg: #f1f1ee;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f4f1;
+  --color-surface-3: #e6e6e2;
+  --color-border: rgba(20, 20, 10, 0.08);
+  --color-border-strong: rgba(20, 20, 10, 0.15);
+  --color-chrome: rgba(241, 241, 238, 0.84);
+
+  --color-text: #141412;
+  --color-text-2: #55554f;
+  --color-text-3: #6c6c66;
+
+  --color-accent: #4a7a0c;
+  --color-accent-pressed: #3c6409;
+  --color-accent-soft: rgba(74, 122, 12, 0.1);
+  --color-accent-line: rgba(74, 122, 12, 0.35);
+  --color-on-accent: #ffffff;
+  --color-danger: #d13a2c;
+  --color-danger-soft: rgba(209, 58, 44, 0.08);
+  --color-danger-line: rgba(209, 58, 44, 0.3);
+
+  --color-shadow: rgba(30, 30, 20, 0.14);
+  --color-scrim: rgba(20, 20, 15, 0.38);
+  --color-status-scrim: rgba(20, 20, 18, 0.92);
 }

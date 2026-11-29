@@ -116,6 +116,16 @@ describe('session store lifecycle', () => {
     expect(await (await connect()).get(session.id)).toBeNull()
   })
 
+  it('deletes a finished workout from history and storage', async () => {
+    const store = await launchStore()
+    store.start(newSession())
+    const finished = store.finishActive(START)!
+    store.remove(finished.id)
+    await store.flush()
+    expect(store.getState().history).toEqual([])
+    expect(await (await connect()).get(finished.id)).toBeNull()
+  })
+
   it('updates a finished session (e.g. its workout note)', async () => {
     const store = await launchStore()
     store.start(newSession())

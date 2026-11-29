@@ -5,7 +5,8 @@ import { Button } from '../../components/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ScreenHeader } from '../../components/ScreenHeader'
 import { TopBar } from '../../components/TopBar'
-import { useSessionHistory } from '../../hooks/useProgram'
+import { useSessionHistory, useSettings } from '../../hooks/useProgram'
+import { useWakeLock } from '../../hooks/useWakeLock'
 import { getPreviousPerformance, summarizeSession, type PreviousPerformance } from '../../services/sessionStats'
 import { discardWorkout, finishWorkout } from '../../services/workoutActions'
 import { getCurrentExerciseIndex } from '../../services/workoutSession'
@@ -21,6 +22,9 @@ type Dialog = 'finish-incomplete' | 'finish-empty' | 'discard' | null
 /** The live logging view for the in-progress session. */
 export function ActiveWorkout({ session, plan }: { session: WorkoutSession; plan: WorkoutPlan }) {
   const history = useSessionHistory()
+  const { keepAwake } = useSettings()
+  // The phone stays awake mid-workout, so the rest alarm can be heard and the log is one glance away.
+  useWakeLock(keepAwake)
   const [dialog, setDialog] = useState<Dialog>(null)
   const summary = summarizeSession(session)
   const currentIndex = getCurrentExerciseIndex(session)

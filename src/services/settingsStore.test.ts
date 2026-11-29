@@ -27,7 +27,7 @@ describe('settings store', () => {
   })
 
   it('loads stored settings on startup', async () => {
-    const saved: UserSettings = { weightUnit: 'kg', theme: 'dark', restTimer: { defaultSeconds: 90, autoStart: false } }
+    const saved: UserSettings = { ...DEFAULT_SETTINGS, weightUnit: 'kg', theme: 'dark', restTimer: { defaultSeconds: 90, autoStart: false } }
     const store = createSettingsStore()
     await store.init(() => Promise.resolve(memoryRepository(saved).repository))
     expect(store.getSettings()).toEqual(saved)
@@ -70,7 +70,7 @@ describe('settings store', () => {
     const backing = memoryRepository()
     const store = createSettingsStore()
     await store.init(() => Promise.resolve(backing.repository))
-    store.adopt({ weightUnit: 'kg', theme: 'dark', restTimer: { defaultSeconds: 60, autoStart: false } })
+    store.adopt({ ...DEFAULT_SETTINGS, weightUnit: 'kg', theme: 'dark', restTimer: { defaultSeconds: 60, autoStart: false } })
     await store.flush()
     expect(store.getSettings().restTimer.defaultSeconds).toBe(60)
     expect(backing.stored).toBeNull() // the import already wrote it in its own transaction

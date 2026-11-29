@@ -1,5 +1,6 @@
 import { memo, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Icon } from '../../components/Icon'
+import { haptic } from '../../services/restAlert'
 import { startRest } from '../../services/restTimerStore'
 import { settingsStore } from '../../services/settingsStore'
 import {
@@ -85,6 +86,21 @@ export const SetRow = memo(function SetRow({
     rir: previousSet?.rir != null ? String(previousSet.rir) : targetRir ? formatRange(targetRir) : '',
   }
 
+  /*
+   * Last time's numbers for this set. Tapping ✓ on an empty field logs the
+   * number shown as its placeholder, so repeating a set is one tap. RIR is
+   * left out on purpose: it is today's effort, not last week's.
+   */
+  const suggested: Partial<Record<SetField, string>> = {
+    weight: previousSet?.weightKg != null ? String(previousSet.weightKg) : undefined,
+    reps: previousSet?.reps != null ? String(previousSet.reps) : undefined,
+    duration: previousSet?.durationSeconds != null ? String(previousSet.durationSeconds) : undefined,
+  }
+  const valueForCompletion = (field: SetField) => {
+    const text = displayed(field)
+    return text.trim() === '' ? (suggested[field] ?? '') : text
+  }
+
   function handleChange(field: SetField, text: string) {
     setDrafts((current) => ({ ...current, [field]: text }))
     const parsed = parseField(field, text)
@@ -123,7 +139,7 @@ export const SetRow = memo(function SetRow({
       return
     }
     const result = validateSetForCompletion(
-      Object.fromEntries(fields.map((field) => [field, displayed(field)])),
+      Object.fromEntries(fields.map((field) => [field, valueForCompletion(field)])),
       tracking,
       rirApplies,
     )
@@ -136,6 +152,7 @@ export const SetRow = memo(function SetRow({
     markSetComplete(exerciseId, set.id, result.values)
     setDrafts({})
     setErrors({})
+    haptic()
     // Put the keyboard away: the next thing is resting, not typing.
     if (rowRef.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()
     // The set is always saved; only the countdown is optional.

@@ -36,6 +36,8 @@ export interface SessionStore {
   finishActive(now: Date): WorkoutSession | null
   /** Permanently deletes the active workout. */
   discardActive(): void
+  /** Permanently deletes a finished workout from history. */
+  remove(id: SessionId): void
   /** Updates any session by ID (e.g. the note on a finished workout). */
   update(id: SessionId, update: (session: WorkoutSession) => WorkoutSession): void
   retryFailedWrites(): void
@@ -152,6 +154,12 @@ export function createSessionStore(): SessionStore {
       if (!current) return
       setState({ active: null })
       enqueue(current.id, 'delete')
+    },
+
+    remove(id) {
+      if (!state.history.some((session) => session.id === id)) return
+      setState({ history: state.history.filter((session) => session.id !== id) })
+      enqueue(id, 'delete')
     },
 
     update(id, update) {

@@ -1,4 +1,5 @@
 import {
+  adjustTimer,
   discardIfStale,
   idleTimer,
   parseRestTimer,
@@ -78,4 +79,9 @@ export function resumeRest(): void {
 
 export function resetRest(): void {
   update((timer) => (timer.status === 'idle' ? timer : resetTimer(timer)))
+}
+
+/** Adds or removes rest time, e.g. +15 s / −15 s. */
+export function adjustRest(seconds: number): void {
+  update((timer, now) => adjustTimer(timer, seconds * 1000, now))
 }

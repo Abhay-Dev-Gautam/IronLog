@@ -89,3 +89,8 @@ export function discardWorkout(): void {
 export function retrySaving(): void {
   sessionStore.retryFailedWrites()
 }
+
+/** Deletes a finished workout. Records and stats are recalculated from what's left. */
+export function deleteWorkout(sessionId: SessionId): void {
+  sessionStore.remove(sessionId)
+}
