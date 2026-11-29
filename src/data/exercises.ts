@@ -13,7 +13,7 @@ export const EXERCISES: readonly Exercise[] = [
 
   // Back
   { id: 'lat-pulldown', name: 'Lat Pulldown', muscles: ['back'], media: 'pulldown', tracking: 'weight-reps', supportsEstimated1RM: true },
-  { id: 'chest-supported-row', name: 'Chest-Supported Row', muscles: ['back'], media: 'row', tracking: 'weight-reps', supportsEstimated1RM: true },
+  { id: 'chest-supported-row', name: 'Chest-Supported Row', muscles: ['back'], media: 'row-chest-supported', tracking: 'weight-reps', supportsEstimated1RM: true },
   { id: 'cable-row', name: 'Cable Row', muscles: ['back'], media: 'row', tracking: 'weight-reps', supportsEstimated1RM: true },
 
   // Shoulders
@@ -27,7 +27,7 @@ export const EXERCISES: readonly Exercise[] = [
   { id: 'rope-triceps-pushdown', name: 'Rope Triceps Pushdown', muscles: ['triceps'], media: 'pushdown', tracking: 'weight-reps', supportsEstimated1RM: false },
   { id: 'overhead-cable-triceps-extension', name: 'Overhead Cable Triceps Extension', muscles: ['triceps'], media: 'overhead-extension', tracking: 'weight-reps', supportsEstimated1RM: false },
   { id: 'biceps-curl', name: 'Dumbbell / Cable Biceps Curl', muscles: ['biceps'], media: 'curl', tracking: 'weight-reps', supportsEstimated1RM: false },
-  { id: 'hammer-curl', name: 'Hammer Curl', muscles: ['biceps'], media: 'curl', tracking: 'weight-reps', supportsEstimated1RM: false },
+  { id: 'hammer-curl', name: 'Hammer Curl', muscles: ['biceps'], media: 'curl-hammer', tracking: 'weight-reps', supportsEstimated1RM: false },
 
   // Legs
   { id: 'leg-press', name: 'Leg Press', muscles: ['quads', 'glutes'], media: 'leg-press', tracking: 'weight-reps', supportsEstimated1RM: true },

@@ -31,6 +31,10 @@
   /* iOS draws white status-bar text over the installed app, so this stays dark in every theme. */
   --color-status-scrim: var(--color-chrome);
 
+  /* Exercise illustrations */
+  --art-frame: #4c4c55;
+  --art-body: #9d9da7;
+
   /* Type */
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
@@ -97,4 +101,7 @@
   --color-shadow: rgba(30, 30, 20, 0.14);
   --color-scrim: rgba(20, 20, 15, 0.38);
   --color-status-scrim: rgba(20, 20, 18, 0.92);
+
+  --art-frame: #bdbdb5;
+  --art-body: #5e5e58;
 }

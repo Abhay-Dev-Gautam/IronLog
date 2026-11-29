@@ -1,6 +1,7 @@
-import { useState } from 'react'
 import { getExerciseMedia } from '../data/exerciseMedia'
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import type { ExerciseId } from '../types/domain'
+import { ExerciseFigure } from './ExerciseFigure'
 import styles from './ExerciseImage.module.css'
 import { Icon } from './Icon'
 
@@ -12,28 +13,23 @@ interface ExerciseImageProps {
 }
 
 /**
- * An exercise illustration, or a neutral placeholder. Images are decoration:
- * a missing file, a broken reference or a failed load never affects logging,
- * and the layout stays the same either way.
+ * An exercise illustration, or a neutral placeholder. Workout cards and the
+ * exercise screen show the movement looping; list thumbnails stay still so a
+ * long list doesn't fidget, and so does everything when the phone asks for
+ * reduced motion.
  */
 export function ExerciseImage({ exerciseId, variant = 'thumb', className }: ExerciseImageProps) {
   const media = getExerciseMedia(exerciseId)
-  const [failedSrc, setFailedSrc] = useState<string | null>(null)
-  const broken = media !== null && failedSrc === media.src
+  const reducedMotion = usePrefersReducedMotion()
 
   return (
     <div className={`${styles.frame} ${styles[variant]} ${className ?? ''}`}>
-      {media && !broken ? (
-        <img
-          className={styles.image}
-          src={media.src}
-          // The name sits next to thumbnails, so they add nothing for a screen reader.
-          alt={variant === 'hero' ? `Illustration: ${media.description}` : ''}
-          width={120}
-          height={90}
-          loading="lazy"
-          decoding="async"
-          onError={() => setFailedSrc(media.src)}
+      {media ? (
+        <ExerciseFigure
+          art={media.art}
+          animate={variant !== 'thumb' && !reducedMotion}
+          // The name sits next to cards and thumbnails, so only the large view needs a description.
+          label={variant === 'hero' ? `Illustration: ${media.description}` : undefined}
         />
       ) : (
         <Icon name="dumbbell" size={variant === 'hero' ? 40 : variant === 'card' ? 28 : 22} className={styles.fallback} />

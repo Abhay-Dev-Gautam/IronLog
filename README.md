@@ -26,6 +26,7 @@ No accounts. No backend. No ads. No subscriptions. Your workout data stays on yo
   * Exercise notes
 * Add or remove sets during a workout
 * Previous workout performance shown while logging
+* Animated exercise illustrations that show each movement, drawn for IronLog and matched to the theme
 * One-tap logging: tap ✓ on an empty set to repeat last time's weight and reps
 * "Ready to progress" hint when you hit the top of the rep range last time (double progression)
 * Light haptic tap when a set is logged (Android)

@@ -11,12 +11,28 @@
  * Absolutely positioned: as a grid item with height:100% the image would size
  * against a row that is itself sized by the image, and end up cropped.
  */
-.image {
+.figure {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+}
+
+/* Equipment recedes, the body reads first, the weight carries the accent. */
+.toneFrame {
+  stroke: var(--art-frame);
+}
+
+.toneBody {
+  stroke: var(--art-body);
+}
+
+.toneLoad {
+  stroke: var(--color-accent);
+}
+
+.toneLoad.filled {
+  fill: var(--color-accent);
 }
 
 .fallback {
@@ -32,7 +48,7 @@
   box-shadow: inset 0 0 0 1px var(--color-border);
 }
 
-.hero .image {
+.hero .figure {
   padding: 10px 0;
 }
 
@@ -43,7 +59,7 @@
   border-radius: 16px;
 }
 
-.card .image {
+.card .figure {
   padding: 3px;
 }
 
@@ -53,6 +69,6 @@
   border-radius: 13px;
 }
 
-.thumb .image {
+.thumb .figure {
   padding: 2px;
 }
