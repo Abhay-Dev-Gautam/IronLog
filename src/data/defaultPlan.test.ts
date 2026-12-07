@@ -77,6 +77,7 @@ describe('default plan', () => {
       'push-1',
       'push-4',
       'push-5',
+      'pull-1',
       'pull-5',
     ])
     for (const day of DEFAULT_PLAN.days) {

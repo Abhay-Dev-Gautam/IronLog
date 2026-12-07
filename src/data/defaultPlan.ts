@@ -74,7 +74,7 @@ export const DEFAULT_PLAN: WorkoutPlan = {
       name: 'Pull',
       focus: ['Back', 'Rear Delts', 'Biceps'],
       exercises: [
-        { id: 'pull-1', exerciseId: 'lat-pulldown', target: { min: 8, max: 12 } },
+        { id: 'pull-1', exerciseId: 'lat-pulldown', sets: 3, target: { min: 8, max: 12 } },
         { id: 'pull-2', exerciseId: 'chest-supported-row', target: { min: 8, max: 12 } },
         { id: 'pull-3', exerciseId: 'cable-row', target: { min: 8, max: 12 } },
         { id: 'pull-4', exerciseId: 'reverse-pec-deck', target: { min: 12, max: 15 }, restSeconds: 90 },
