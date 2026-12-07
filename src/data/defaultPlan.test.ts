@@ -68,11 +68,23 @@ describe('default plan', () => {
     })
   })
 
-  it('starts every exercise at 2 working sets, with RIR 2–4 except the plank', () => {
+  it('uses 2 working sets by default, 3 on priority upper-body lifts, with RIR 1–2 except the plank', () => {
+    const threeSetIds = new Set([
+      'upper-a-1',
+      'upper-a-5',
+      'upper-a-6',
+      'upper-a-7',
+      'push-1',
+      'push-4',
+      'push-5',
+      'pull-5',
+    ])
     for (const day of DEFAULT_PLAN.days) {
+      const prescriptions = new Map(day.exercises.map((e) => [e.exerciseId + day.id, e.id]))
       for (const item of resolveWorkoutDay(DEFAULT_PLAN, day).exercises) {
-        expect(item.sets).toBe(2)
-        expect(item.rir).toEqual(item.exercise.id === 'plank' ? null : { min: 2, max: 4 })
+        const prescriptionId = prescriptions.get(item.exercise.id + day.id)
+        expect(item.sets).toBe(prescriptionId && threeSetIds.has(prescriptionId) ? 3 : 2)
+        expect(item.rir).toEqual(item.exercise.id === 'plank' ? null : { min: 1, max: 2 })
       }
     }
   })

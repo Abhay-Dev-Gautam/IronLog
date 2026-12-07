@@ -38,8 +38,8 @@ describe('starting a session', () => {
     expect(getSessionStatus(session)).toBe('in-progress')
     expect(session).toMatchObject({ workoutDayId: 'upper-a', workoutName: 'Upper A', finishedAt: null, startedAt: START.toISOString() })
     expect(session.exercises).toHaveLength(7)
-    expect(session.exercises.every((exercise) => exercise.sets.length === 2)).toBe(true)
-    expect(summarizeSession(session)).toMatchObject({ completedSets: 0, totalSets: 14 })
+    expect(session.exercises.map((exercise) => exercise.sets.length)).toEqual([3, 2, 2, 2, 3, 3, 3])
+    expect(summarizeSession(session)).toMatchObject({ completedSets: 0, totalSets: 18 })
   })
 
   it('snapshots each prescription so the session stands on its own', () => {
@@ -49,7 +49,7 @@ describe('starting a session', () => {
       exerciseName: 'Flat Chest Press Machine',
       tracking: 'weight-reps',
       target: { min: 8, max: 12 },
-      targetRir: { min: 2, max: 4 },
+      targetRir: { min: 1, max: 2 },
       restSeconds: 120,
     })
   })
@@ -113,11 +113,11 @@ describe('adding and removing sets', () => {
     const planBefore = structuredClone(DEFAULT_PLAN)
     let session = startUpperA()
     const press = session.exercises[0]!
-    session = updateSetValues(session, press.id, press.sets[1]!.id, { weightKg: 62.5 })
+    session = updateSetValues(session, press.id, press.sets[2]!.id, { weightKg: 62.5 })
     session = addSet(session, press.id, 'extra')
 
-    expect(session.exercises[0]!.sets).toHaveLength(3)
-    expect(session.exercises[0]!.sets[2]).toMatchObject({ id: 'extra', weightKg: 62.5, reps: null, completedAt: null })
+    expect(session.exercises[0]!.sets).toHaveLength(4)
+    expect(session.exercises[0]!.sets[3]).toMatchObject({ id: 'extra', weightKg: 62.5, reps: null, completedAt: null })
     expect(DEFAULT_PLAN).toEqual(planBefore)
   })
 
@@ -125,7 +125,7 @@ describe('adding and removing sets', () => {
     let session = startUpperA()
     const press = session.exercises[0]!
     session = removeSet(session, press.id, press.sets[1]!.id)
-    expect(session.exercises[0]!.sets.map((set) => set.id)).toEqual([press.sets[0]!.id])
+    expect(session.exercises[0]!.sets.map((set) => set.id)).toEqual([press.sets[0]!.id, press.sets[2]!.id])
   })
 
   it('returns the same session for no-op changes', () => {
@@ -153,7 +153,7 @@ describe('finishing', () => {
     session = finishSession(session, at(52))
 
     expect(getSessionStatus(session)).toBe('completed')
-    expect(summarizeSession(session)).toMatchObject({ durationMs: 52 * 60_000, completedSets: 1, totalSets: 14 })
+    expect(summarizeSession(session)).toMatchObject({ durationMs: 52 * 60_000, completedSets: 1, totalSets: 18 })
   })
 
   it('never records an end time before the start, and finishing twice is a no-op', () => {
